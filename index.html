@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cahier des charges du jeu Vault Protocol - Escape Room VR-like 2D">
+    <meta name="author" content="MODE 83 - Formation DWWM">
+    <title>Cahier des Charges - VAULT PROTOCOL</title>
+
+
+    <link rel="shortcut icon" href="favicon.png" type="image/x-icon">
+    
+    <!-- Bootstrap 5.3.0 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           VARIABLES CSS PERSONNALISÉES
+           ============================================ */
+        :root {
+            --cyber-primary: #00ffc8;
+            --cyber-secondary: #ff3264;
+            --cyber-accent: #64c8ff;
+            --cyber-warning: #ffc800;
+            --cyber-dark: #0a0f19;
+            --cyber-darker: #050a10;
+            --cyber-panel: #1e2833;
+            --cyber-border: #3c5064;
+            --cyber-text: #e0e8f0;
+            --cyber-text-dim: #7890a0;
+            --cyber-glow: 0 0 20px rgba(0, 255, 200, 0.3);
+            --cyber-glow-pink: 0 0 20px rgba(255, 50, 100, 0.3);
+            --font-title: 'Orbitron', sans-serif;
+            --font-body: 'Rajdhani', sans-serif;
+            --font-code: 'Source Code Pro', monospace;
+            --transition-speed: 0.3s;
+        }
+
+        [data-bs-theme="light"] {
+            --cyber-dark: #f0f4f8;
+            --cyber-darker: #e0e8f0;
+            --cyber-panel: #ffffff;
+            --cyber-border: #c0d0e0;
+            --cyber-text: #1a2530;
+            --cyber-text-dim: #506070;
+        }
+
+        /* Rendre les liens de navigation blancs en mode clair */
+html[data-bs-theme="light"] .navbar-nav .nav-link {
+    color: #ffffff !important;
+}
+
+/* Effet hover en mode clair */
+html[data-bs-theme="light"] .navbar-nav .nav-link:hover {
+    color: #e0e0e0 !important;
+}
+
+/* Si ton bouton ou logo dans la navbar doit aussi devenir blanc */
+html[data-bs-theme="light"] .navbar-brand,
+html[data-bs-theme="light"] .navbar-toggler-icon {
+    color: #ffffff !important;
+}
+
+
+        /* ============================================
+           STYLES DE BASE
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--cyber-dark);
+            color: var(--cyber-text);
+            line-height: 1.7;
+            font-size: 1.1rem;
+            overflow-x: hidden;
+        }
+
+        /* ============================================
+           BARRE DE PROGRESSION DE LECTURE
+           ============================================ */
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--cyber-primary), var(--cyber-accent), var(--cyber-secondary));
+            z-index: 9999;
+            transition: width 0.1s ease-out;
+        }
+
+        /* ============================================
+           NAVIGATION
+           ============================================ */
+        .navbar-cyber {
+            background: rgba(10, 15, 25, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid var(--cyber-primary);
+            box-shadow: var(--cyber-glow);
+            padding: 0.8rem 0;
+        }
+
+        .navbar-brand {
+            font-family: var(--font-title);
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--cyber-primary) !important;
+            text-shadow: var(--cyber-glow);
+            letter-spacing: 2px;
+        }
+
+        .navbar-brand .brand-icon {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .nav-link {
+            font-family: var(--font-body);
+            font-weight: 500;
+            color: var(--cyber-text) !important;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem !important;
+            border-radius: 5px;
+            transition: all var(--transition-speed);
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--cyber-primary);
+            transition: all var(--transition-speed);
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 80%;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--cyber-primary) !important;
+        }
+
+        /* Bouton thème */
+        .theme-toggle {
+            background: transparent;
+            border: 2px solid var(--cyber-accent);
+            color: var(--cyber-accent);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+        }
+
+        .theme-toggle:hover {
+            background: var(--cyber-accent);
+            color: var(--cyber-dark);
+            transform: rotate(180deg);
+        }
+
+        /* ============================================
+           HERO SECTION
+           ============================================ */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--cyber-darker) 0%, var(--cyber-dark) 50%, #0f1a2a 100%);
+        }
+
+        /* Grille animée en arrière-plan */
+        .grid-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 200, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 200, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Lignes de scan */
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--cyber-primary), transparent);
+            animation: scanDown 4s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes scanDown {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        /* Particules flottantes */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--cyber-primary);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            padding: 2rem;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--cyber-primary), var(--cyber-accent));
+            color: var(--cyber-dark);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-family: var(--font-code);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 10px var(--cyber-primary); }
+            to { box-shadow: 0 0 30px var(--cyber-primary), 0 0 60px var(--cyber-accent); }
+        }
+
+        .hero-title {
+            font-family: var(--font-title);
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            color: var(--cyber-primary);
+            text-shadow: var(--cyber-glow);
+            letter-spacing: 5px;
+            margin-bottom: 0.5rem;
+            animation: titleGlitch 5s infinite;
+        }
+
+        @keyframes titleGlitch {
+            0%, 90%, 100% { 
+                text-shadow: var(--cyber-glow);
+                transform: translate(0);
+            }
+            92% { 
+                text-shadow: -3px 0 var(--cyber-secondary), 3px 0 var(--cyber-accent);
+                transform: translate(-2px, 1px);
+            }
+            94% { 
+                text-shadow: 3px 0 var(--cyber-secondary), -3px 0 var(--cyber-accent);
+                transform: translate(2px, -1px);
+            }
+            96% {
+                text-shadow: var(--cyber-glow);
+                transform: translate(0);
+            }
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-title);
+            font-size: clamp(1rem, 3vw, 1.8rem);
+            color: var(--cyber-accent);
+            letter-spacing: 8px;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .hero-description {
+            font-size: 1.2rem;
+            color: var(--cyber-text-dim);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ============================================
+           BOUTONS PERSONNALISÉS
+           ============================================ */
+        .btn-cyber {
+            font-family: var(--font-body);
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border: 2px solid var(--cyber-primary);
+            background: transparent;
+            color: var(--cyber-primary);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-speed);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-cyber::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--cyber-primary), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-cyber:hover::before {
+            left: 100%;
+        }
+
+        .btn-cyber:hover {
+            background: var(--cyber-primary);
+            color: var(--cyber-dark);
+            box-shadow: var(--cyber-glow);
+            transform: translateY(-3px);
+        }
+
+        .btn-cyber-secondary {
+            border-color: var(--cyber-secondary);
+            color: var(--cyber-secondary);
+        }
+
+        .btn-cyber-secondary::before {
+            background: linear-gradient(90deg, transparent, var(--cyber-secondary), transparent);
+        }
+
+        .btn-cyber-secondary:hover {
+            background: var(--cyber-secondary);
+            color: white;
+            box-shadow: var(--cyber-glow-pink);
+        }
+
+        /* ============================================
+           SECTIONS
+           ============================================ */
+        section {
+            padding: 5rem 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-number {
+            font-family: var(--font-title);
+            font-size: 4rem;
+            font-weight: 900;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--cyber-primary);
+            opacity: 0.3;
+            display: block;
+            margin-bottom: -2rem;
+        }
+
+        .section-title {
+            font-family: var(--font-title);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--cyber-text);
+            position: relative;
+            display: inline-block;
+            padding-bottom: 1rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyber-primary), var(--cyber-secondary));
+        }
+
+        .section-subtitle {
+            color: var(--cyber-text-dim);
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+
+        /* ============================================
+           CARTES CYBER
+           ============================================ */
+        .cyber-card {
+            background: var(--cyber-panel);
+            border: 1px solid var(--cyber-border);
+            border-radius: 15px;
+            padding: 2rem;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-speed);
+        }
+
+        .cyber-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyber-primary), var(--cyber-accent));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform var(--transition-speed);
+        }
+
+        .cyber-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--cyber-primary);
+            box-shadow: var(--cyber-glow);
+        }
+
+        .cyber-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .cyber-card-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--cyber-primary), var(--cyber-accent));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--cyber-dark);
+            margin-bottom: 1.5rem;
+        }
+
+        .cyber-card-title {
+            font-family: var(--font-title);
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--cyber-text);
+            margin-bottom: 1rem;
+        }
+
+        .cyber-card-text {
+            color: var(--cyber-text-dim);
+            font-size: 1rem;
+        }
+
+        /* ============================================
+           TABLE DES MATIÈRES
+           ============================================ */
+        .toc-sidebar {
+            position: fixed;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: none;
+        }
+
+        @media (min-width: 1400px) {
+            .toc-sidebar {
+                display: block;
+            }
+        }
+
+        .toc-sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-sidebar li {
+            margin: 0.5rem 0;
+        }
+
+        .toc-sidebar a {
+            display: flex;
+            align-items: center;
+            color: var(--cyber-text-dim);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 0.5rem;
+            border-left: 2px solid var(--cyber-border);
+            transition: all var(--transition-speed);
+        }
+
+        .toc-sidebar a:hover,
+        .toc-sidebar a.active {
+            color: var(--cyber-primary);
+            border-left-color: var(--cyber-primary);
+            background: rgba(0, 255, 200, 0.1);
+        }
+
+        .toc-sidebar .toc-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--cyber-border);
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            transition: all var(--transition-speed);
+        }
+
+        .toc-sidebar a:hover .toc-dot,
+        .toc-sidebar a.active .toc-dot {
+            background: var(--cyber-primary);
+            box-shadow: 0 0 10px var(--cyber-primary);
+        }
+
+        /* ============================================
+           TABLEAUX
+           ============================================ */
+        .table-cyber {
+            background: var(--cyber-panel);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--cyber-border);
+        }
+
+        .table-cyber thead {
+            background: linear-gradient(90deg, rgba(0, 255, 200, 0.2), rgba(100, 200, 255, 0.2));
+        }
+
+        .table-cyber th {
+            font-family: var(--font-title);
+            font-weight: 600;
+            color: var(--cyber-primary);
+            padding: 1.2rem 1rem;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .table-cyber td {
+            padding: 1rem;
+            border-color: var(--cyber-border);
+            vertical-align: middle;
+        }
+
+        .table-cyber tbody tr {
+            transition: all var(--transition-speed);
+        }
+
+        .table-cyber tbody tr:hover {
+            background: rgba(0, 255, 200, 0.05);
+        }
+
+        /* Badges de difficulté */
+        .badge-easy {
+            background: linear-gradient(135deg, #00c853, #00e676);
+            color: #000;
+        }
+
+        .badge-medium {
+            background: linear-gradient(135deg, #ff9800, #ffc107);
+            color: #000;
+        }
+
+        .badge-hard {
+            background: linear-gradient(135deg, #f44336, #ff5722);
+            color: #fff;
+        }
+
+        /* ============================================
+           ACCORDÉON
+           ============================================ */
+        .accordion-cyber .accordion-item {
+            background: var(--cyber-panel);
+            border: 1px solid var(--cyber-border);
+            margin-bottom: 1rem;
+            border-radius: 10px !important;
+            overflow: hidden;
+        }
+
+        .accordion-cyber .accordion-button {
+            background: var(--cyber-panel);
+            color: var(--cyber-text);
+            font-family: var(--font-title);
+            font-weight: 600;
+            padding: 1.2rem 1.5rem;
+            box-shadow: none;
+        }
+
+        .accordion-cyber .accordion-button:not(.collapsed) {
+            background: linear-gradient(90deg, rgba(0, 255, 200, 0.1), transparent);
+            color: var(--cyber-primary);
+        }
+
+        .accordion-cyber .accordion-button::after {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%2300ffc8'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+        }
+
+        .accordion-cyber .accordion-body {
+            background: var(--cyber-darker);
+            color: var(--cyber-text-dim);
+            padding: 1.5rem;
+        }
+
+        /* ============================================
+           TIMELINE
+           ============================================ */
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--cyber-primary), var(--cyber-secondary));
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 30px;
+            }
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding-right: 50%;
+            position: relative;
+            margin-bottom: 3rem;
+        }
+
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            padding-right: 0;
+            padding-left: 50%;
+        }
+
+        @media (max-width: 768px) {
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                padding-left: 70px;
+                padding-right: 0;
+                justify-content: flex-start;
+            }
+        }
+
+        .timeline-content {
+            background: var(--cyber-panel);
+            border: 1px solid var(--cyber-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            max-width: 450px;
+            position: relative;
+            transition: all var(--transition-speed);
+        }
+
+        .timeline-content:hover {
+            transform: scale(1.02);
+            border-color: var(--cyber-primary);
+            box-shadow: var(--cyber-glow);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            right: -62px;
+            top: 20px;
+            width: 24px;
+            height: 24px;
+            background: var(--cyber-primary);
+            border-radius: 50%;
+            border: 4px solid var(--cyber-dark);
+            z-index: 10;
+        }
+
+        .timeline-item:nth-child(even) .timeline-dot {
+            left: -62px;
+            right: auto;
+        }
+
+        @media (max-width: 768px) {
+            .timeline-dot,
+            .timeline-item:nth-child(even) .timeline-dot {
+                left: -52px;
+                right: auto;
+            }
+        }
+
+        .timeline-room {
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            color: var(--cyber-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-title {
+            font-family: var(--font-title);
+            font-size: 1.3rem;
+            color: var(--cyber-text);
+            margin-bottom: 0.5rem;
+        }
+
+        /* ============================================
+           DIAGRAMME DE FLUX
+           ============================================ */
+        .flow-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            padding: 2rem;
+        }
+
+        .flow-box {
+            background: var(--cyber-panel);
+            border: 2px solid var(--cyber-border);
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            min-width: 150px;
+            transition: all var(--transition-speed);
+        }
+
+        .flow-box:hover {
+            border-color: var(--cyber-primary);
+            box-shadow: var(--cyber-glow);
+        }
+
+        .flow-box.start {
+            border-color: var(--cyber-primary);
+            background: rgba(0, 255, 200, 0.1);
+        }
+
+        .flow-box.end {
+            border-color: var(--cyber-secondary);
+            background: rgba(255, 50, 100, 0.1);
+        }
+
+        .flow-box.decision {
+            transform: rotate(0deg);
+            border-radius: 0;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            padding: 2rem;
+        }
+
+        .flow-arrow {
+            font-size: 2rem;
+            color: var(--cyber-primary);
+            animation: arrowPulse 1s infinite;
+        }
+
+        @keyframes arrowPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ============================================
+           CODE BLOCKS
+           ============================================ */
+        .code-block {
+            background: var(--cyber-darker);
+            border: 1px solid var(--cyber-border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: var(--cyber-panel);
+            padding: 0.8rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--cyber-border);
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .code-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .code-dot.red { background: #ff5f56; }
+        .code-dot.yellow { background: #ffbd2e; }
+        .code-dot.green { background: #27c93f; }
+
+        .code-title {
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            color: var(--cyber-text-dim);
+        }
+
+        .code-body {
+            padding: 1.5rem;
+            font-family: var(--font-code);
+            font-size: 0.9rem;
+            color: var(--cyber-text);
+            overflow-x: auto;
+        }
+
+        .code-body .comment { color: var(--cyber-text-dim); }
+        .code-body .keyword { color: var(--cyber-secondary); }
+        .code-body .string { color: var(--cyber-warning); }
+        .code-body .function { color: var(--cyber-accent); }
+
+        /* ============================================
+           STATS COUNTER
+           ============================================ */
+        .stats-section {
+            background: linear-gradient(135deg, rgba(0, 255, 200, 0.05), rgba(255, 50, 100, 0.05));
+            border-top: 1px solid var(--cyber-border);
+            border-bottom: 1px solid var(--cyber-border);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        .stat-number {
+            font-family: var(--font-title);
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--cyber-primary);
+            text-shadow: var(--cyber-glow);
+            display: block;
+        }
+
+        .stat-label {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            color: var(--cyber-text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* ============================================
+           TABS PERSONNALISÉS
+           ============================================ */
+        .nav-tabs-cyber {
+            border: none;
+            background: var(--cyber-panel);
+            border-radius: 10px;
+            padding: 0.5rem;
+            display: inline-flex;
+            margin-bottom: 2rem;
+        }
+
+        .nav-tabs-cyber .nav-link {
+            border: none;
+            background: transparent;
+            color: var(--cyber-text-dim);
+            font-family: var(--font-body);
+            font-weight: 600;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            margin: 0 0.25rem;
+            transition: all var(--transition-speed);
+        }
+
+        .nav-tabs-cyber .nav-link:hover {
+            color: var(--cyber-text);
+            background: rgba(0, 255, 200, 0.1);
+        }
+
+        .nav-tabs-cyber .nav-link.active {
+            background: linear-gradient(135deg, var(--cyber-primary), var(--cyber-accent));
+            color: var(--cyber-dark);
+        }
+
+        /* ============================================
+           LISTE DE FONCTIONNALITÉS
+           ============================================ */
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--cyber-panel);
+            border-radius: 10px;
+            border-left: 3px solid var(--cyber-primary);
+            transition: all var(--transition-speed);
+        }
+
+        .feature-list li:hover {
+            transform: translateX(10px);
+            border-left-color: var(--cyber-accent);
+        }
+
+        .feature-list .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 255, 200, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+            color: var(--cyber-primary);
+        }
+
+        .feature-list .feature-text strong {
+            display: block;
+            color: var(--cyber-text);
+            margin-bottom: 0.25rem;
+        }
+
+        .feature-list .feature-text span {
+            color: var(--cyber-text-dim);
+            font-size: 0.95rem;
+        }
+
+        /* ============================================
+           MODAL PERSONNALISÉ
+           ============================================ */
+        .modal-cyber .modal-content {
+            background: var(--cyber-panel);
+            border: 2px solid var(--cyber-primary);
+            border-radius: 20px;
+            box-shadow: var(--cyber-glow);
+        }
+
+        .modal-cyber .modal-header {
+            border-bottom: 1px solid var(--cyber-border);
+            padding: 1.5rem;
+        }
+
+        .modal-cyber .modal-title {
+            font-family: var(--font-title);
+            color: var(--cyber-primary);
+        }
+
+        .modal-cyber .btn-close {
+            filter: invert(1);
+        }
+
+        .modal-cyber .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-cyber .modal-footer {
+            border-top: 1px solid var(--cyber-border);
+            padding: 1.5rem;
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        footer {
+            background: var(--cyber-darker);
+            border-top: 2px solid var(--cyber-primary);
+            padding: 3rem 0;
+        }
+
+        .footer-brand {
+            font-family: var(--font-title);
+            font-size: 1.8rem;
+            color: var(--cyber-primary);
+            text-shadow: var(--cyber-glow);
+        }
+
+        .footer-links a {
+            color: var(--cyber-text-dim);
+            text-decoration: none;
+            transition: color var(--transition-speed);
+        }
+
+        .footer-links a:hover {
+            color: var(--cyber-primary);
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            border: 2px solid var(--cyber-border);
+            border-radius: 50%;
+            color: var(--cyber-text-dim);
+            margin: 0 0.5rem;
+            transition: all var(--transition-speed);
+        }
+
+        .social-icons a:hover {
+            border-color: var(--cyber-primary);
+            color: var(--cyber-primary);
+            transform: translateY(-5px);
+            box-shadow: var(--cyber-glow);
+        }
+
+        /* ============================================
+           BOUTON RETOUR EN HAUT
+           ============================================ */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--cyber-primary), var(--cyber-accent));
+            color: var(--cyber-dark);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-speed);
+            z-index: 1000;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: var(--cyber-glow);
+        }
+
+        /* ============================================
+           ANIMATIONS D'ENTRÉE
+           ============================================ */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fade-in-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.6s ease-out;
+        }
+
+        .fade-in-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .fade-in-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.6s ease-out;
+        }
+
+        .fade-in-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ============================================
+           RESPONSIVITÉ
+           ============================================ */
+        @media (max-width: 992px) {
+            .hero-title {
+                font-size: 3rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .stat-number {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            section {
+                padding: 3rem 0;
+            }
+            
+            .cyber-card {
+                padding: 1.5rem;
+            }
+            
+            .btn-cyber {
+                padding: 0.8rem 1.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .nav-tabs-cyber {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* ============================================
+           UTILITAIRES
+           ============================================ */
+        .text-cyber { color: var(--cyber-primary) !important; }
+        .text-cyber-secondary { color: var(--cyber-secondary) !important; }
+        .text-cyber-accent { color: var(--cyber-accent) !important; }
+        .text-cyber-warning { color: var(--cyber-warning) !important; }
+        .bg-cyber-panel { background: var(--cyber-panel) !important; }
+        .border-cyber { border-color: var(--cyber-primary) !important; }
+
+        /* ============================================
+   SCROLLBAR CYBERPUNK — GOOGLE CHROME
+   Effets : couleurs dynamiques, glow, animation
+   ============================================ */
+
+/* Chrome seulement */
+::-webkit-scrollbar {
+    width: 12px;
+    background: var(--cyber-darker);
+}
+
+/* Tube du scrollbar */
+::-webkit-scrollbar-track {
+    background: linear-gradient(
+        180deg,
+        rgba(0, 255, 200, 0.05),
+        rgba(255, 50, 100, 0.05)
+    );
+    border: 1px solid var(--cyber-border);
+    border-radius: 10px;
+    box-shadow: inset 0 0 10px rgba(0,255,200,0.1);
+}
+
+/* Curseur */
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+        180deg,
+        var(--cyber-primary),
+        var(--cyber-accent),
+        var(--cyber-secondary)
+    );
+    border-radius: 10px;
+    border: 2px solid var(--cyber-darker);
+    box-shadow: 0 0 10px var(--cyber-primary), 0 0 20px var(--cyber-accent);
+    animation: cyberScroll 4s linear infinite;
+}
+
+/* Curseur au survol */
+::-webkit-scrollbar-thumb:hover {
+    box-shadow:
+        0 0 15px var(--cyber-primary),
+        0 0 30px var(--cyber-secondary),
+        0 0 45px var(--cyber-accent);
+    transform: scale(1.05);
+}
+
+/* Petit coin en bas à droite */
+::-webkit-scrollbar-corner {
+    background: var(--cyber-darker);
+}
+
+/* Animation du dégradé */
+@keyframes cyberScroll {
+    0% {
+        background-position: 0% 0%;
+    }
+    50% {
+        background-position: 0% 100%;
+    }
+    100% {
+        background-position: 0% 0%;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <!-- Barre de progression de lecture -->
+    <div class="reading-progress" id="readingProgress"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-cyber fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <span class="brand-icon">⬡</span> VAULT PROTOCOL
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" role="button" aria-label="Bouton de navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto me-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#presentation">Présentation</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#gameplay">Gameplay</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#puzzles">Puzzles</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#technique">Technique</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#planning">Planning</a>
+                    </li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle" title="Changer le thème">
+                    <i class="bi bi-sun-fill"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Table des matières latérale -->
+    <nav class="toc-sidebar" id="tocSidebar">
+        <ul>
+            <li><a href="#hero"><span class="toc-dot"></span>Accueil</a></li>
+            <li><a href="#presentation"><span class="toc-dot"></span>Présentation</a></li>
+            <li><a href="#gameplay"><span class="toc-dot"></span>Gameplay</a></li>
+            <li><a href="#puzzles"><span class="toc-dot"></span>Puzzles</a></li>
+            <li><a href="#salles"><span class="toc-dot"></span>Salles</a></li>
+            <li><a href="#technique"><span class="toc-dot"></span>Technique</a></li>
+            <li><a href="#planning"><span class="toc-dot"></span>Planning</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="hero">
+        <div class="grid-background"></div>
+        <div class="scan-line"></div>
+        <div class="particles" id="particles"></div>
+        
+        <div class="hero-content">
+            <span class="hero-badge">
+                <i class="bi bi-file-earmark-code me-2"></i>CAHIER DES CHARGES v1.0
+            </span>
+            <h1 class="hero-title">VAULT PROTOCOL</h1>
+            <p class="hero-subtitle">ESCAPE ROOM VR-LIKE 2D</p>
+            <p class="hero-description">
+                Un jeu d'évasion immersif développé en Python/Pygame. 
+                Résolvez des puzzles logiques et des défis de hacking pour vous échapper d'un laboratoire secret.
+            </p>
+            <div class="hero-buttons">
+                <a href="#presentation" class="btn-cyber">
+                    <i class="bi bi-book me-2"></i>Découvrir
+                </a>
+                <button class="btn-cyber btn-cyber-secondary" data-bs-toggle="modal" data-bs-target="#downloadModal">
+                    <i class="bi bi-download me-2"></i>Télécharger
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="3">0</span>
+                        <span class="stat-label">Salles</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="7">0</span>
+                        <span class="stat-label">Puzzles</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="9">0</span>
+                        <span class="stat-label">Achievements</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="30">0</span>
+                        <span class="stat-label">Min. chrono</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Présentation -->
+    <section id="presentation" class="py-5">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-number">01</span>
+                <h2 class="section-title">Présentation du projet</h2>
+                <p class="section-subtitle">Vue d'ensemble et objectifs du jeu</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6 fade-in-left">
+                    <div class="cyber-card h-100">
+                        <div class="cyber-card-icon">
+                            <i class="bi bi-bullseye"></i>
+                        </div>
+                        <h3 class="cyber-card-title">Pitch du jeu</h3>
+                        <p class="cyber-card-text">
+                            <strong class="text-cyber">VAULT PROTOCOL</strong> est un jeu d'escape room 2D 
+                            inspiré des expériences VR. Le joueur incarne un prisonnier qui doit s'échapper 
+                            d'un laboratoire secret ultra-sécurisé en résolvant une série de puzzles logiques 
+                            et de défis de hacking.
+                        </p>
+                        <hr class="border-secondary my-4">
+                        <h5 class="text-cyber-accent mb-3">
+                            <i class="bi bi-controller me-2"></i>Genre & style
+                        </h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check2-circle text-cyber me-2"></i>
+                                Point & Click / Puzzle Game
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check2-circle text-cyber me-2"></i>
+                                Ambiance Cyberpunk / Sci-Fi
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check2-circle text-cyber me-2"></i>
+                                Difficulté intermédiaire
+                            </li>
+                            <li>
+                                <i class="bi bi-check2-circle text-cyber me-2"></i>
+                                Durée : 20-40 minutes
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 fade-in-right">
+                    <div class="cyber-card h-100">
+                        <div class="cyber-card-icon">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                        <h3 class="cyber-card-title">Public cible</h3>
+                        <div class="row g-3 mt-3">
+                            <div class="col-6">
+                                <div class="p-3 bg-cyber-panel rounded text-center">
+                                    <i class="bi bi-people fs-2 text-cyber d-block mb-2"></i>
+                                    <strong>Âge</strong>
+                                    <p class="mb-0 small text-muted">12 ans et +</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-cyber-panel rounded text-center">
+                                    <i class="bi bi-puzzle fs-2 text-cyber-accent d-block mb-2"></i>
+                                    <strong>Profil</strong>
+                                    <p class="mb-0 small text-muted">Amateurs de réflexion</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-cyber-panel rounded text-center">
+                                    <i class="bi bi-mortarboard fs-2 text-cyber-warning d-block mb-2"></i>
+                                    <strong>Niveau</strong>
+                                    <p class="mb-0 small text-muted">Débutant à confirmé</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-cyber-panel rounded text-center">
+                                    <i class="bi bi-globe fs-2 text-cyber-secondary d-block mb-2"></i>
+                                    <strong>Langue</strong>
+                                    <p class="mb-0 small text-muted">Français</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Objectifs -->
+            <div class="row mt-5">
+                <div class="col-12 fade-in">
+                    <div class="cyber-card">
+                        <h3 class="cyber-card-title mb-4">
+                            <i class="bi bi-flag text-cyber me-2"></i>Objectifs du projet
+                        </h3>
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="d-flex">
+                                    <span class="badge bg-cyber-panel text-cyber fs-5 me-3">01</span>
+                                    <div>
+                                        <h5>Apprentissage</h5>
+                                        <p class="text-muted mb-0">
+                                            Développer des compétences en programmation Python et conception de jeux.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex">
+                                    <span class="badge bg-cyber-panel text-cyber fs-5 me-3">02</span>
+                                    <div>
+                                        <h5>Expérience</h5>
+                                        <p class="text-muted mb-0">
+                                            Offrir une expérience immersive et stimulante aux joueurs.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex">
+                                    <span class="badge bg-cyber-panel text-cyber fs-5 me-3">03</span>
+                                    <div>
+                                        <h5>Portfolio</h5>
+                                        <p class="text-muted mb-0">
+                                            Créer un projet démontrable pour la certification FIF3.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Gameplay -->
+    <section id="gameplay" class="py-5 bg-cyber-panel">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-number">02</span>
+                <h2 class="section-title">Mécaniques de Gameplay</h2>
+                <p class="section-subtitle">Interactions et systèmes de jeu</p>
+            </div>
+
+            <!-- Contrôles -->
+            <div class="row g-4 mb-5">
+                <div class="col-lg-8 fade-in-left">
+                    <div class="cyber-card h-100">
+                        <h3 class="cyber-card-title">
+                            <i class="bi bi-keyboard text-cyber me-2"></i>Contrôles du jeu
+                        </h3>
+                        <div class="table-responsive mt-4">
+                            <table class="table table-cyber">
+                                <thead>
+                                    <tr>
+                                        <th>Touche / Action</th>
+                                        <th>Fonction</th>
+                                        <th>Contexte</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><kbd class="bg-cyber text-dark">Clic gauche</kbd></td>
+                                        <td>Interagir avec les objets</td>
+                                        <td>Partout</td>
+                                    </tr>
+                                    <tr>
+                                        <td><kbd class="bg-cyber text-dark">TAB</kbd></td>
+                                        <td>Ouvrir/Fermer l'inventaire</td>
+                                        <td>En jeu</td>
+                                    </tr>
+                                    <tr>
+                                        <td><kbd class="bg-cyber text-dark">ESC</kbd></td>
+                                        <td>Menu pause / Retour</td>
+                                        <td>Partout</td>
+                                    </tr>
+                                    <tr>
+                                        <td><kbd class="bg-cyber text-dark">Clavier</kbd></td>
+                                        <td>Saisie de texte/codes</td>
+                                        <td>Puzzles</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 fade-in-right">
+                    <div class="cyber-card h-100">
+                        <h3 class="cyber-card-title">
+                            <i class="bi bi-stopwatch text-cyber-warning me-2"></i>Chronomètre
+                        </h3>
+                        <div class="text-center py-4">
+                            <div class="display-1 text-cyber-warning fw-bold">30:00</div>
+                            <p class="text-muted mt-2">Minutes pour s'échapper</p>
+                        </div>
+                        <hr class="border-secondary">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-clock-history text-cyber me-2"></i>
+                                Temps réel avec pause
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-exclamation-triangle text-cyber-warning me-2"></i>
+                                Alerte à 2 minutes
+                            </li>
+                            <li>
+                                <i class="bi bi-x-circle text-cyber-secondary me-2"></i>
+                                Game Over si temps écoulé
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Systèmes de jeu -->
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3 fade-in">
+                    <div class="cyber-card text-center">
+                        <div class="cyber-card-icon mx-auto">
+                            <i class="bi bi-bag"></i>
+                        </div>
+                        <h4 class="cyber-card-title">Inventaire</h4>
+                        <p class="cyber-card-text">
+                            Collectez et utilisez des objets clés pour progresser dans le jeu.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 fade-in">
+                    <div class="cyber-card text-center">
+                        <div class="cyber-card-icon mx-auto" style="background: linear-gradient(135deg, var(--cyber-warning), #ff9800);">
+                            <i class="bi bi-lightbulb"></i>
+                        </div>
+                        <h4 class="cyber-card-title">Indices</h4>
+                        <p class="cyber-card-text">
+                            Système d'aide contextuel disponible dans le menu pause.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 fade-in">
+                    <div class="cyber-card text-center">
+                        <div class="cyber-card-icon mx-auto" style="background: linear-gradient(135deg, var(--cyber-secondary), #ff1744);">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+                        <h4 class="cyber-card-title">Achievements</h4>
+                        <p class="cyber-card-text">
+                            9 succès à débloquer pour les joueurs perfectionnistes.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 fade-in">
+                    <div class="cyber-card text-center">
+                        <div class="cyber-card-icon mx-auto" style="background: linear-gradient(135deg, #9c27b0, #e91e63);">
+                            <i class="bi bi-stars"></i>
+                        </div>
+                        <h4 class="cyber-card-title">Effets visuels</h4>
+                        <p class="cyber-card-text">
+                            Particules, animations et feedback visuel immersif.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagramme de flux -->
+            <div class="row mt-5">
+                <div class="col-12 fade-in">
+                    <div class="cyber-card">
+                        <h3 class="cyber-card-title mb-4">
+                            <i class="bi bi-diagram-3 text-cyber me-2"></i>Flux de jeu
+                        </h3>
+                        <div class="flow-diagram">
+                            <div class="flow-box start">
+                                <i class="bi bi-play-circle d-block fs-3 text-cyber"></i>
+                                Menu principal
+                            </div>
+                            <span class="flow-arrow"><i class="bi bi-arrow-right"></i></span>
+                            <div class="flow-box">
+                                <i class="bi bi-door-open d-block fs-3 text-cyber-accent"></i>
+                                Salle 1
+                            </div>
+                            <span class="flow-arrow"><i class="bi bi-arrow-right"></i></span>
+                            <div class="flow-box">
+                                <i class="bi bi-shield-lock d-block fs-3 text-cyber-warning"></i>
+                                Salle 2
+                            </div>
+                            <span class="flow-arrow"><i class="bi bi-arrow-right"></i></span>
+                            <div class="flow-box">
+                                <i class="bi bi-cpu d-block fs-3 text-cyber-secondary"></i>
+                                Salle 3
+                            </div>
+                            <span class="flow-arrow"><i class="bi bi-arrow-right"></i></span>
+                            <div class="flow-box end">
+                                <i class="bi bi-trophy d-block fs-3 text-cyber-secondary"></i>
+                                Victoire !
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Puzzles -->
+    <section id="puzzles" class="py-5">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-number">03</span>
+                <h2 class="section-title">Les 7 Puzzles</h2>
+                <p class="section-subtitle">Détail des mini-jeux et défis logiques</p>
+            </div>
+
+            <!-- Tabs des puzzles -->
+            <div class="text-center fade-in">
+                <ul class="nav nav-tabs-cyber" id="puzzleTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button">
+                            Tous
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="logic-tab" data-bs-toggle="tab" data-bs-target="#logic" type="button">
+                            Logique
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="hack-tab" data-bs-toggle="tab" data-bs-target="#hack" type="button">
+                            Hacking
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="memory-tab" data-bs-toggle="tab" data-bs-target="#memory" type="button">
+                            Mémoire
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="tab-content mt-4" id="puzzleTabsContent">
+                <!-- Tab: Tous les puzzles -->
+                <div class="tab-pane fade show active" id="all" role="tabpanel">
+                    <div class="table-responsive fade-in">
+                        <table class="table table-cyber">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nom du puzzle</th>
+                                    <th>Type</th>
+                                    <th>Salle</th>
+                                    <th>Difficulté</th>
+                                    <th>Récompense</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="text-cyber fw-bold">01</span></td>
+                                    <td>
+                                        <i class="bi bi-file-binary text-cyber me-2"></i>
+                                        Décodage binaire
+                                    </td>
+                                    <td><span class="badge bg-info">Logique</span></td>
+                                    <td>Cellule</td>
+                                    <td><span class="badge badge-easy">Facile</span></td>
+                                    <td>Déverrouille le terminal</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="text-cyber fw-bold">02</span></td>
+                                    <td>
+                                        <i class="bi bi-plug text-cyber-warning me-2"></i>
+                                        Connexion des fils
+                                    </td>
+                                    <td><span class="badge bg-info">Logique</span></td>
+                                    <td>Couloir</td>
+                                    <td><span class="badge badge-medium">Moyen</span></td>
+                                    <td>Désactive les lasers</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="text-cyber fw-bold">03</span></td>
+                                    <td>
+                                        <i class="bi bi-grid-3x3 text-cyber-accent me-2"></i>
+                                        Séquence mémorielle
+                                    </td>
+                                    <td><span class="badge bg-warning text-dark">Mémoire</span></td>
+                                    <td>Couloir</td>
+                                    <td><span class="badge badge-medium">Moyen</span></td>
+                                    <td>Révèle le code du casier</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="text-cyber fw-bold">04</span></td>
+                                    <td>
+                                        <i class="bi bi-lock text-cyber-secondary me-2"></i>
+                                        Verrou à code
+                                    </td>
+                                    <td><span class="badge bg-info">Logique</span></td>
+                                    <td>Couloir</td>
+                                    <td><span class="badge badge-easy">Facile</span></td>
+                                    <td>Carte niveau 2</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="text-cyber fw-bold">05</span></td>
+                                    <td>
+                                        <i class="bi bi-terminal text-success me-2"></i>
+                                        Hacking terminal
+                                    </td>
+                                    <td><span class="badge bg-success">Hacking</span></td>
+                                    <td>Labo</td>
+                                    <td><span class="badge badge-hard">Difficile</span></td>
+                                    <td>Achievement "H4CK3R"</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="text-cyber fw-bold">06</span></td>
+                                    <td>
+                                        <i class="bi bi-moisture text-info me-2"></i>
+                                        Mélange chimique
+                                    </td>
+                                    <td><span class="badge bg-info">Logique</span></td>
+                                    <td>Labo</td>
+                                    <td><span class="badge badge-medium">Moyen</span></td>
+                                    <td>Fiole d'acide</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="text-cyber fw-bold">07</span></td>
+                                    <td>
+                                        <i class="bi bi-cpu text-cyber me-2"></i>
+                                        Portes logiques
+                                    </td>
+                                    <td><span class="badge bg-success">Hacking</span></td>
+                                    <td>Labo</td>
+                                    <td><span class="badge badge-hard">Difficile</span></td>
+                                    <td>Clé maître</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab: Logique -->
+                <div class="tab-pane fade" id="logic" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-md-6 fade-in">
+                            <div class="cyber-card">
+                                <h4 class="text-cyber mb-3">
+                                    <i class="bi bi-file-binary me-2"></i>Décodage binaire
+                                </h4>
+                                <p>Convertissez les codes binaires en caractères ASCII pour trouver le mot de passe.</p>
+                                <div class="code-block mt-3">
+                                    <div class="code-header">
+                                        <div class="code-dots">
+                                            <span class="code-dot red"></span>
+                                            <span class="code-dot yellow"></span>
+                                            <span class="code-dot green"></span>
+                                        </div>
+                                        <span class="code-title">binary_code.txt</span>
+                                    </div>
+                                    <div class="code-body">
+                                        <span class="comment">// Indice: ASCII 8 bits</span><br>
+                                        01010110 → V (86)<br>
+                                        01000001 → A (65)<br>
+                                        01010101 → U (85)<br>
+                                        01001100 → L (76)<br>
+                                        01010100 → T (84)<br>
+                                        <span class="string">Réponse: "VAULT"</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 fade-in">
+                            <div class="cyber-card">
+                                <h4 class="text-cyber-warning mb-3">
+                                    <i class="bi bi-plug me-2"></i>Connexion des fils
+                                </h4>
+                                <p>Connectez les fils colorés dans l'ordre correct pour désactiver le système.</p>
+                                <div class="d-flex justify-content-center gap-2 my-4">
+                                    <span class="badge fs-6" style="background: #5090ff;">BLEU</span>
+                                    <i class="bi bi-arrow-right text-muted"></i>
+                                    <span class="badge fs-6" style="background: #50ff90;">VERT</span>
+                                    <i class="bi bi-arrow-right text-muted"></i>
+                                    <span class="badge fs-6" style="background: #ff5050;">ROUGE</span>
+                                    <i class="bi bi-arrow-right text-muted"></i>
+                                    <span class="badge fs-6" style="background: #ffe650; color: #000;">JAUNE</span>
+                                </div>
+                                <p class="text-muted small">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    L'ordre est fixe. Une erreur réinitialise la séquence.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Hacking -->
+                <div class="tab-pane fade" id="hack" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-md-6 fade-in">
+                            <div class="cyber-card">
+                                <h4 class="text-success mb-3">
+                                    <i class="bi bi-terminal me-2"></i>Hacking terminal
+                                </h4>
+                                <p>Style Wordle/Fallout : devinez le mot parmi une liste en 4 tentatives.</p>
+                                <div class="code-block mt-3">
+                                    <div class="code-header">
+                                        <div class="code-dots">
+                                            <span class="code-dot red"></span>
+                                            <span class="code-dot yellow"></span>
+                                            <span class="code-dot green"></span>
+                                        </div>
+                                        <span class="code-title">terminal.exe</span>
+                                    </div>
+                                    <div class="code-body" style="background: #051a0a; color: #00ff64;">
+                                        > SYSTEM<br>
+                                        > ACCESS<br>
+                                        > DENIED<br>
+                                        > LOCKED<br>
+                                        > BYPASS<br>
+                                        > VAULT<br><br>
+                                        <span class="text-warning">TENTATIVES: 4</span><br>
+                                        <span class="text-info">Correspondance: X/6</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 fade-in">
+                            <div class="cyber-card">
+                                <h4 class="text-cyber mb-3">
+                                    <i class="bi bi-cpu me-2"></i>Portes logiques
+                                </h4>
+                                <p>Configurez les entrées A, B, C pour obtenir TRUE en sortie.</p>
+                                <div class="bg-cyber-panel p-4 rounded mt-3">
+                                    <p class="font-monospace text-center mb-3">
+                                        Circuit: <span class="text-cyber">(A AND B)</span> 
+                                        <span class="text-cyber-warning">OR</span> 
+                                        <span class="text-cyber-accent">(B XOR C)</span>
+                                    </p>
+                                    <hr class="border-secondary">
+                                    <div class="row text-center">
+                                        <div class="col-4">
+                                            <strong>A</strong><br>
+                                            <span class="badge bg-danger">OFF</span>
+                                        </div>
+                                        <div class="col-4">
+                                            <strong>B</strong><br>
+                                            <span class="badge bg-success">ON</span>
+                                        </div>
+                                        <div class="col-4">
+                                            <strong>C</strong><br>
+                                            <span class="badge bg-danger">OFF</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-center mt-3 mb-0">
+                                        Sortie: <span class="badge bg-success fs-6">TRUE ✓</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Mémoire -->
+                <div class="tab-pane fade" id="memory" role="tabpanel">
+                    <div class="row justify-content-center">
+                        <div class="col-md-8 fade-in">
+                            <div class="cyber-card">
+                                <h4 class="text-cyber-accent mb-3">
+                                    <i class="bi bi-grid-3x3 me-2"></i>Séquence mémorielle (Simon Says)
+                                </h4>
+                                <p>Mémorisez et reproduisez une séquence de 5 couleurs.</p>
+                                
+                                <div class="d-flex justify-content-center my-4">
+                                    <div class="d-grid" style="grid-template-columns: repeat(2, 100px); gap: 10px;">
+                                        <div class="rounded p-4 text-center" style="background: rgba(255, 80, 80, 0.8);">
+                                            <i class="bi bi-1-circle fs-3"></i>
+                                        </div>
+                                        <div class="rounded p-4 text-center" style="background: rgba(80, 255, 120, 0.8);">
+                                            <i class="bi bi-2-circle fs-3"></i>
+                                        </div>
+                                        <div class="rounded p-4 text-center" style="background: rgba(80, 150, 255, 0.8);">
+                                            <i class="bi bi-3-circle fs-3"></i>
+                                        </div>
+                                        <div class="rounded p-4 text-center" style="background: rgba(255, 230, 80, 0.8); color: #000;">
+                                            <i class="bi bi-4-circle fs-3"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    <strong>Mécanique :</strong> Le jeu affiche une séquence de 5 boutons. 
+                                    Le joueur doit la reproduire dans l'ordre. Une erreur réinitialise la séquence.
+                                    <br><br>
+                                    <strong>Récompense :</strong> Le code <code>4827</code> pour le casier de sécurité.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Salles -->
+    <section id="salles" class="py-5 bg-cyber-panel">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-number">04</span>
+                <h2 class="section-title">Les 3 salles</h2>
+                <p class="section-subtitle">Progression à travers le laboratoire</p>
+            </div>
+
+            <!-- Timeline des salles -->
+            <div class="timeline">
+                <div class="timeline-item fade-in-left">
+                    <div class="timeline-content">
+                        <div class="timeline-dot"></div>
+                        <span class="timeline-room">ZONE 01</span>
+                        <h4 class="timeline-title">
+                            <i class="bi bi-door-closed text-cyber me-2"></i>
+                            Cellule de Détention
+                        </h4>
+                        <p class="text-muted">
+                            Point de départ. Une cellule froide et métallique avec une porte verrouillée électroniquement.
+                        </p>
+                        <hr class="border-secondary my-3">
+                        <h6 class="text-cyber-accent">Objets interactifs :</h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="bi bi-check text-cyber me-2"></i>Terminal de contrôle (Puzzle binaire)</li>
+                            <li><i class="bi bi-check text-cyber me-2"></i>Grille de ventilation (Note avec indices)</li>
+                            <li><i class="bi bi-check text-cyber me-2"></i>Lit de camp (Carte niveau 1)</li>
+                            <li><i class="bi bi-check text-cyber me-2"></i>Porte de cellule (Sortie)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item fade-in-right">
+                    <div class="timeline-content">
+                        <div class="timeline-dot" style="background: var(--cyber-warning);"></div>
+                        <span class="timeline-room">ZONE 02</span>
+                        <h4 class="timeline-title">
+                            <i class="bi bi-shield-lock text-cyber-warning me-2"></i>
+                            Couloir de sécurité
+                        </h4>
+                        <p class="text-muted">
+                            Un long couloir bardé de caméras et de systèmes de sécurité laser.
+                        </p>
+                        <hr class="border-secondary my-3">
+                        <h6 class="text-cyber-accent">Objets interactifs :</h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="bi bi-check text-cyber me-2"></i>Panneau de sécurité (Puzzle des fils)</li>
+                            <li><i class="bi bi-check text-cyber me-2"></i>Système de caméras (Séquence mémorielle)</li>
+                            <li><i class="bi bi-check text-cyber me-2"></i>Casier de sécurité (Verrou à code)</li>
+                            <li><i class="bi bi-check text-cyber me-2"></i>Porte du laboratoire (Sortie)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item fade-in-left">
+                    <div class="timeline-content">
+                        <div class="timeline-dot" style="background: var(--cyber-secondary);"></div>
+                        <span class="timeline-room">ZONE 03</span>
+                        <h4 class="timeline-title">
+                            <i class="bi bi-cpu text-cyber-secondary me-2"></i>
+                            Laboratoire Principal
+                        </h4>
+                        <p class="text-muted">
+                            Le cœur du complexe. Équipements scientifiques et ordinateurs de haute technologie.
+                        </p>
+                        <hr class="border-secondary my-3">
+                        <h6 class="text-cyber-accent">Objets interactifs :</h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="bi bi-check text-cyber me-2"></i>Ordinateur central (Hacking terminal)</li>
+                            <li><i class="bi bi-check text-cyber me-2"></i>Station chimique (Mélange)</li>
+                            <li><i class="bi bi-check text-cyber me-2"></i>Coffre-fort (Portes logiques)</li>
+                            <li><i class="bi bi-check text-cyber me-2"></i>Sortie de secours (ÉVASION !)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Technique -->
+    <section id="technique" class="py-5">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-number">05</span>
+                <h2 class="section-title">Spécifications techniques</h2>
+                <p class="section-subtitle">Architecture et technologies utilisées</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Stack technique -->
+                <div class="col-lg-6 fade-in-left">
+                    <div class="cyber-card h-100">
+                        <h3 class="cyber-card-title">
+                            <i class="bi bi-stack text-cyber me-2"></i>Stack technique
+                        </h3>
+                        <ul class="feature-list mt-4">
+                            <li>
+                                <span class="feature-icon"><i class="bi bi-filetype-py"></i></span>
+                                <div class="feature-text">
+                                    <strong>Python 3.7.8</strong>
+                                    <span>Langage principal - Compatibilité assurée</span>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="feature-icon"><i class="bi bi-joystick"></i></span>
+                                <div class="feature-text">
+                                    <strong>Pygame 2.x</strong>
+                                    <span>Moteur de jeu 2D - Rendu graphique</span>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="feature-icon"><i class="bi bi-box"></i></span>
+                                <div class="feature-text">
+                                    <strong>Dataclasses</strong>
+                                    <span>Structure de données moderne</span>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="feature-icon"><i class="bi bi-list-check"></i></span>
+                                <div class="feature-text">
+                                    <strong>Type Hints</strong>
+                                    <span>Typage statique pour la maintenabilité</span>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="feature-icon"><i class="bi bi-gear"></i></span>
+                                <div class="feature-text">
+                                    <strong>Enum</strong>
+                                    <span>Gestion des états du jeu</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Architecture -->
+                <div class="col-lg-6 fade-in-right">
+                    <div class="cyber-card h-100">
+                        <h3 class="cyber-card-title">
+                            <i class="bi bi-diagram-2 text-cyber-accent me-2"></i>Architecture
+                        </h3>
+                        <div class="accordion accordion-cyber mt-4" id="archAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#arch1">
+                                        <i class="bi bi-folder2-open me-2"></i>Classe VaultProtocol
+                                    </button>
+                                </h2>
+                                <div id="arch1" class="accordion-collapse collapse show" data-bs-parent="#archAccordion">
+                                    <div class="accordion-body">
+                                        Classe principale orchestrant toute la logique du jeu :
+                                        initialisation, boucle de jeu, gestion des états, rendu.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#arch2">
+                                        <i class="bi bi-collection me-2"></i>Dataclasses
+                                    </button>
+                                </h2>
+                                <div id="arch2" class="accordion-collapse collapse" data-bs-parent="#archAccordion">
+                                    <div class="accordion-body">
+                                        <ul class="list-unstyled mb-0">
+                                            <li><code>Achievement</code> - Succès débloquables</li>
+                                            <li><code>InventoryItem</code> - Objets collectables</li>
+                                            <li><code>InteractiveObject</code> - Éléments de salle</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#arch3">
+                                        <i class="bi bi-toggle-on me-2"></i>GameState (Enum)
+                                    </button>
+                                </h2>
+                                <div id="arch3" class="accordion-collapse collapse" data-bs-parent="#archAccordion">
+                                    <div class="accordion-body">
+                                        États : MENU, PLAYING, PAUSED, PUZZLE, INVENTORY, ACHIEVEMENT, WIN, LOSE
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#arch4">
+                                        <i class="bi bi-puzzle me-2"></i>Système de puzzles
+                                    </button>
+                                </h2>
+                                <div id="arch4" class="accordion-collapse collapse" data-bs-parent="#archAccordion">
+                                    <div class="accordion-body">
+                                        Chaque puzzle possède : <code>_init_puzzle()</code>, 
+                                        <code>_update_puzzle()</code>, <code>_draw_*_puzzle()</code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuration requise -->
+                <div class="col-12 fade-in">
+                    <div class="cyber-card">
+                        <h3 class="cyber-card-title">
+                            <i class="bi bi-pc-display text-cyber-warning me-2"></i>Configuration Requise
+                        </h3>
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-4">
+                                <div class="p-3 bg-cyber-panel rounded">
+                                    <h5 class="text-cyber-accent">
+                                        <i class="bi bi-speedometer me-2"></i>Minimum
+                                    </h5>
+                                    <ul class="list-unstyled mb-0 small">
+                                        <li>Python 3.7+</li>
+                                        <li>Pygame 2.0+</li>
+                                        <li>RAM : 512 Mo</li>
+                                        <li>Écran : 1280x720</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 bg-cyber-panel rounded">
+                                    <h5 class="text-cyber">
+                                        <i class="bi bi-lightning me-2"></i>Recommandé
+                                    </h5>
+                                    <ul class="list-unstyled mb-0 small">
+                                        <li>Python 3.9+</li>
+                                        <li>Pygame 2.1+</li>
+                                        <li>RAM : 1 Go</li>
+                                        <li>Écran : 1920x1080</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 bg-cyber-panel rounded">
+                                    <h5 class="text-cyber-secondary">
+                                        <i class="bi bi-terminal me-2"></i>Installation
+                                    </h5>
+                                    <code class="d-block small">
+                                        pip install pygame<br>
+                                        python vault_protocol.py
+                                    </code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Planning -->
+    <section id="planning" class="py-5 bg-cyber-panel">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-number">06</span>
+                <h2 class="section-title">Planning & achievements</h2>
+                <p class="section-subtitle">Organisation du développement et récompenses</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Planning -->
+                <div class="col-lg-7 fade-in-left">
+                    <div class="cyber-card h-100">
+                        <h3 class="cyber-card-title">
+                            <i class="bi bi-calendar3 text-cyber me-2"></i>Phases de développement
+                        </h3>
+                        <div class="table-responsive mt-4">
+                            <table class="table table-cyber">
+                                <thead>
+                                    <tr>
+                                        <th>Phase</th>
+                                        <th>Tâches</th>
+                                        <th>Durée</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge bg-info">01</span></td>
+                                        <td>Conception & architecture</td>
+                                        <td>2 jours</td>
+                                        <td><span class="badge bg-success">✓ Fait</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-info">02</span></td>
+                                        <td>Moteur de jeu de base</td>
+                                        <td>3 jours</td>
+                                        <td><span class="badge bg-success">✓ Fait</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-info">03</span></td>
+                                        <td>Système de salles</td>
+                                        <td>2 jours</td>
+                                        <td><span class="badge bg-success">✓ Fait</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-info">04</span></td>
+                                        <td>Implémentation des puzzles</td>
+                                        <td>5 jours</td>
+                                        <td><span class="badge bg-success">✓ Fait</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-info">05</span></td>
+                                        <td>Interface & animations</td>
+                                        <td>2 jours</td>
+                                        <td><span class="badge bg-success">✓ Fait</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-info">06</span></td>
+                                        <td>Tests & debugging</td>
+                                        <td>2 jours</td>
+                                        <td><span class="badge bg-warning text-dark">En cours</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Achievements -->
+                <div class="col-lg-5 fade-in-right">
+                    <div class="cyber-card h-100">
+                        <h3 class="cyber-card-title">
+                            <i class="bi bi-trophy text-cyber-warning me-2"></i>Les 9 Achievements
+                        </h3>
+                        <div class="mt-4" style="max-height: 400px; overflow-y: auto;">
+                            <div class="d-flex align-items-center p-2 mb-2 bg-cyber-panel rounded">
+                                <span class="fs-3 me-3">⚡</span>
+                                <div>
+                                    <strong>Speed Demon</strong>
+                                    <small class="d-block text-muted">Terminer en moins de 15 min</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center p-2 mb-2 bg-cyber-panel rounded">
+                                <span class="fs-3 me-3">🧠</span>
+                                <div>
+                                    <strong>Génie Solitaire</strong>
+                                    <small class="d-block text-muted">Terminer sans indice</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center p-2 mb-2 bg-cyber-panel rounded">
+                                <span class="fs-3 me-3">🔓</span>
+                                <div>
+                                    <strong>Premier pas</strong>
+                                    <small class="d-block text-muted">Résoudre le premier puzzle</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center p-2 mb-2 bg-cyber-panel rounded">
+                                <span class="fs-3 me-3">💻</span>
+                                <div>
+                                    <strong>H4CK3R</strong>
+                                    <small class="d-block text-muted">Réussir le hacking terminal</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center p-2 mb-2 bg-cyber-panel rounded">
+                                <span class="fs-3 me-3">🧪</span>
+                                <div>
+                                    <strong>Apprenti chimiste</strong>
+                                    <small class="d-block text-muted">Créer la solution acide</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center p-2 mb-2 bg-cyber-panel rounded">
+                                <span class="fs-3 me-3">🔌</span>
+                                <div>
+                                    <strong>Maître Logicien</strong>
+                                    <small class="d-block text-muted">Résoudre les portes logiques</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center p-2 mb-2 bg-cyber-panel rounded">
+                                <span class="fs-3 me-3">📦</span>
+                                <div>
+                                    <strong>Collectionneur</strong>
+                                    <small class="d-block text-muted">Trouver tous les objets</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center p-2 mb-2 bg-cyber-panel rounded">
+                                <span class="fs-3 me-3">🚪</span>
+                                <div>
+                                    <strong>Évadé</strong>
+                                    <small class="d-block text-muted">S'échapper du laboratoire</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center p-2 mb-2 bg-cyber-panel rounded border border-warning">
+                                <span class="fs-3 me-3">🏆</span>
+                                <div>
+                                    <strong class="text-cyber-warning">Perfection</strong>
+                                    <small class="d-block text-muted">Tous les achievements</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="footer-brand mb-3">⬡ VAULT PROTOCOL</div>
+                    <p class="text-muted">
+                        Un projet de jeu d'escape room développé dans le cadre 
+                        de la formation FIF3 chez MODE 83.
+                    </p>
+                </div>
+                <div class="col-lg-4">
+                    <h5 class="text-cyber mb-3">Navigation</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li class="mb-2"><a href="#presentation">Présentation</a></li>
+                        <li class="mb-2"><a href="#gameplay">Gameplay</a></li>
+                        <li class="mb-2"><a href="#puzzles">Puzzles</a></li>
+                        <li class="mb-2"><a href="#technique">Spécifications</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h5 class="text-cyber mb-3">Informations</h5>
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-2">
+                            <i class="bi bi-building me-2"></i>MODE 83 - Draguignan
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-code-slash me-2"></i>Python 3.7.8 / Pygame
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-calendar me-2"></i>Version 1.0 - 2025
+                        </li>
+                    </ul>
+                    <div class="social-icons mt-4">
+                        <a href="#" title="GitHub"><i class="bi bi-github"></i></a>
+                        <a href="#" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" title="Email"><i class="bi bi-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-secondary my-4">
+            <div class="text-center text-muted">
+                <p class="mb-0">
+                    &copy; 2025 VAULT PROTOCOL - Cahier des charges | 
+                    Développé avec <i class="bi bi-heart-fill text-cyber-secondary"></i> pour la formation FIF3
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bouton retour en haut -->
+    <button class="back-to-top" id="backToTop" title="Retour en haut">
+        <i class="bi bi-chevron-up"></i>
+    </button>
+
+    <!-- Modal téléchargement -->
+    <div class="modal fade modal-cyber" id="downloadModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-download me-2"></i>Télécharger VAULT PROTOCOL
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-file-earmark-code display-1 text-cyber"></i>
+                    </div>
+                    <h5 class="text-center mb-3">vault_protocol.py</h5>
+                    <p class="text-muted text-center">
+                        Fichier Python unique contenant tout le jeu.<br>
+                        Nécessite Python 3.7+ et Pygame.
+                    </p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots">
+                                <span class="code-dot red"></span>
+                                <span class="code-dot yellow"></span>
+                                <span class="code-dot green"></span>
+                            </div>
+                            <span class="code-title">Installation</span>
+                        </div>
+                        <div class="code-body">
+                            <span class="comment"># Installer Pygame</span><br>
+                            <span class="keyword">pip</span> install pygame<br><br>
+                            <span class="comment"># Lancer le jeu</span><br>
+                            <span class="keyword">python</span> vault_protocol.py
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                    <a href="vault_protocol.py" download class="btn-cyber" style="text-decoration: none;">
+                        <i class="bi bi-download me-2"></i>Télécharger
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3.0 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- JavaScript personnalisé -->
+    <script>
+        // ============================================
+        // INITIALISATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            initParticles();
+            initScrollAnimations();
+            initReadingProgress();
+            initBackToTop();
+            initThemeToggle();
+            initTocHighlight();
+            initCounterAnimation();
+            initNavHighlight();
+        });
+
+        // ============================================
+        // PARTICULES FLOTTANTES
+        // ============================================
+        function initParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                
+                // Couleur aléatoire entre cyan et rose
+                const colors = ['#00ffc8', '#64c8ff', '#ff3264', '#ffc800'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // ============================================
+        // ANIMATIONS AU SCROLL
+        // ============================================
+        function initScrollAnimations() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // ============================================
+        // BARRE DE PROGRESSION DE LECTURE
+        // ============================================
+        function initReadingProgress() {
+            const progressBar = document.getElementById('readingProgress');
+            
+            window.addEventListener('scroll', () => {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = (scrollTop / docHeight) * 100;
+                progressBar.style.width = progress + '%';
+            });
+        }
+
+        // ============================================
+        // BOUTON RETOUR EN HAUT
+        // ============================================
+        function initBackToTop() {
+            const btn = document.getElementById('backToTop');
+            
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 500) {
+                    btn.classList.add('visible');
+                } else {
+                    btn.classList.remove('visible');
+                }
+            });
+
+            btn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        // ============================================
+        // TOGGLE THÈME CLAIR/SOMBRE
+        // ============================================
+        function initThemeToggle() {
+            const btn = document.getElementById('themeToggle');
+            const html = document.documentElement;
+            const icon = btn.querySelector('i');
+            
+            // Charger la préférence sauvegardée
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            html.setAttribute('data-bs-theme', savedTheme);
+            updateIcon(savedTheme);
+
+            btn.addEventListener('click', () => {
+                const currentTheme = html.getAttribute('data-bs-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                html.setAttribute('data-bs-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateIcon(newTheme);
+            });
+
+            function updateIcon(theme) {
+                icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+            }
+        }
+
+        // ============================================
+        // SURLIGNAGE TABLE DES MATIÈRES
+        // ============================================
+        function initTocHighlight() {
+            const sections = document.querySelectorAll('section[id]');
+            const tocLinks = document.querySelectorAll('.toc-sidebar a');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 150;
+                    if (window.scrollY >= sectionTop) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                tocLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === '#' + current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        }
+
+        // ============================================
+        // ANIMATION DES COMPTEURS
+        // ============================================
+        function initCounterAnimation() {
+            const counters = document.querySelectorAll('.stat-number');
+            let animated = false;
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !animated) {
+                        animated = true;
+                        counters.forEach(counter => {
+                            const target = parseInt(counter.getAttribute('data-count'));
+                            animateCounter(counter, target);
+                        });
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            const statsSection = document.querySelector('.stats-section');
+            if (statsSection) observer.observe(statsSection);
+        }
+
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 50;
+            const duration = 1500;
+            const stepTime = duration / 50;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, stepTime);
+        }
+
+        // ============================================
+        // SURLIGNAGE NAVIGATION
+        // ============================================
+        function initNavHighlight() {
+            const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+            const sections = document.querySelectorAll('section[id]');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 100;
+                    const sectionBottom = sectionTop + section.offsetHeight;
+                    
+                    if (window.scrollY >= sectionTop && window.scrollY < sectionBottom) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    const href = link.getAttribute('href');
+                    if (href && href.substring(1) === current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            // Fermer le menu mobile après clic
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    const navbarCollapse = document.querySelector('.navbar-collapse');
+                    if (navbarCollapse.classList.contains('show')) {
+                        new bootstrap.Collapse(navbarCollapse).hide();
+                    }
+                });
+            });
+        }
+
+        // ============================================
+        // EFFET DE TYPING POUR LE HERO
+        // ============================================
+        function typeWriter(element, text, speed = 100) {
+            let i = 0;
+            element.textContent = '';
+            
+            function type() {
+                if (i < text.length) {
+                    element.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            
+            type();
+        }
+
+        // ============================================
+        // GESTION DES TABS AVEC ANIMATION
+        // ============================================
+        document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
+            tab.addEventListener('shown.bs.tab', (e) => {
+                const targetPane = document.querySelector(e.target.getAttribute('data-bs-target'));
+                const fadeElements = targetPane.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right');
+                
+                fadeElements.forEach(el => {
+                    el.classList.remove('visible');
+                    void el.offsetWidth; // Trigger reflow
+                    el.classList.add('visible');
+                });
+            });
+        });
+
+        // ============================================
+        // SMOOTH SCROLL POUR LES ANCRES
+        // ============================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href !== '#') {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+        });
+
+        // ============================================
+        // EFFET PARALLAXE LÉGER SUR LE HERO
+        // ============================================
+        window.addEventListener('scroll', () => {
+            const hero = document.querySelector('.hero-section');
+            if (hero) {
+                const scrolled = window.scrollY;
+                hero.style.backgroundPositionY = scrolled * 0.5 + 'px';
+            }
+        });
+
+        // ============================================
+        // EASTER EGG - KONAMI CODE
+        // ============================================
+        let konamiCode = [];
+        const konamiSequence = [38, 38, 40, 40, 37, 39, 37, 39, 66, 65];
+
+        document.addEventListener('keydown', (e) => {
+            konamiCode.push(e.keyCode);
+            
+            if (konamiCode.length > konamiSequence.length) {
+                konamiCode.shift();
+            }
+            
+            if (JSON.stringify(konamiCode) === JSON.stringify(konamiSequence)) {
+                document.body.style.animation = 'rainbow 2s infinite';
+                setTimeout(() => {
+                    document.body.style.animation = '';
+                    alert('🎮 KONAMI CODE ACTIVÉ !\n\nBravo, vous avez trouvé l\'easter egg !');
+                }, 100);
+            }
+        });
+
+        // Animation rainbow pour l'easter egg
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes rainbow {
+                0% { filter: hue-rotate(0deg); }
+                100% { filter: hue-rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        console.log('%c⬡ VAULT PROTOCOL - Cahier des charges', 
+            'font-size: 24px; color: #00ffc8; font-family: monospace; text-shadow: 0 0 10px #00ffc8;');
+        console.log('%cDéveloppé pour la formation FIF3 - MODE 83', 
+            'font-size: 12px; color: #7890a0;');
+    </script>
+</body>
+</html>
